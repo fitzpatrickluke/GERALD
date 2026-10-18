@@ -193,8 +193,7 @@ your-extension-folder/
 Create an `assets` folder and put `buddy.glb` inside it, or change the path in `background.js` to match the file's actual location. If the model cannot be fetched, the code attempts to create the 3D buddy without that model; the renderer may then use its built-in placeholder.
 
 ## 4. How to install and test it locally
-**
-Step 1: Install Chrome, VS Code, and Git**
+**Step 1: Install Chrome, VS Code, and Git**
 1. Install Chrome and VS Code if you don’t already have them:
 2. Download Google Chrome
 3. Download Visual Studio Code
@@ -246,7 +245,7 @@ The folder you load into Chrome must contain manifest.json directly.
 4. Click **Load unpacked** and select the folder containing `manifest.json`.
 5. Open the extension's **Details** or options page and open **Writing Buddy settings**.
 6. Enter a Gemini API key
-        ```bash
+        ```
         AQ.Ab8RN6JbMsXZjAmVYO8OGXVEObItdhu2-HTLgk5IsUIwFp14mg
         ```
    Leave the model field blank initially.
