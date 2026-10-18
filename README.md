@@ -246,9 +246,9 @@ The folder you load into Chrome must contain manifest.json directly.
 4. Click **Load unpacked** and select the folder containing `manifest.json`.
 5. Open the extension's **Details** or options page and open **Writing Buddy settings**.
 6. Enter a Gemini API key
-   ```bash
-AQ.Ab8RN6JbMsXZjAmVYO8OGXVEObItdhu2-HTLgk5IsUIwFp14mg
-```
+        ```bash
+        AQ.Ab8RN6JbMsXZjAmVYO8OGXVEObItdhu2-HTLgk5IsUIwFp14mg
+        ```
    Leave the model field blank initially.
 8. Click **Save & test connection**. The page should report whether the test worked.
 9. Open Gmail or Google Docs and refresh the tab so Chrome loads the content scripts.
