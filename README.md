@@ -211,8 +211,7 @@ git --version
         -macOS: Open Terminal using Spotlight Search. Press Command + Space, type Terminal, and press Return.
         -Windows: Open Command Prompt from the Start menu. You can also use the terminal built into VS Code: choose Terminal → New Terminal.
 
-**Step 3: Download this project
-**
+**Step 3: Download this project**
 1. In the terminal, enter this command and press Return or Enter:
 ```bash
 git clone https://github.com/fitzpatrickluke/GERALD.git
@@ -246,10 +245,14 @@ The folder you load into Chrome must contain manifest.json directly.
 3. Turn on **Developer mode**.
 4. Click **Load unpacked** and select the folder containing `manifest.json`.
 5. Open the extension's **Details** or options page and open **Writing Buddy settings**.
-6. Enter a Gemini API key from Google AI Studio. Leave the model field blank initially.
-7. Click **Save & test connection**. The page should report whether the test worked.
-8. Open Gmail or Google Docs and refresh the tab so Chrome loads the content scripts.
-9. Highlight text and try **Fix grammar**, **Formal**, or **Shorten**. In Gmail, open an email thread and try **Draft reply**.
+6. Enter a Gemini API key
+   ```bash
+AQ.Ab8RN6JbMsXZjAmVYO8OGXVEObItdhu2-HTLgk5IsUIwFp14mg
+```
+   Leave the model field blank initially.
+8. Click **Save & test connection**. The page should report whether the test worked.
+9. Open Gmail or Google Docs and refresh the tab so Chrome loads the content scripts.
+10. Highlight text and try **Fix grammar**, **Formal**, or **Shorten**. In Gmail, open an email thread and try **Draft reply**.
 
 If you edit extension files, return to `chrome://extensions`, click the extension's **Reload** button, then refresh Gmail or Docs. Changes to the background worker alone may need the extension reload; content-script changes require refreshing the page too.
 
