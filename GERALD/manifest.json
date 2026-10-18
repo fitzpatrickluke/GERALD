@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Writing Buddy",
+  "version": "0.6",
+  "description": "A little buddy who helps you write.",
+  "permissions": [
+    "storage",
+    "clipboardRead",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "https://generativelanguage.googleapis.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mail.google.com/*",
+        "https://docs.google.com/*"
+      ],
+      "js": [
+        "sounds.js",
+        "mascot3d.js",
+        "content.js"
+      ]
+    }
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
+}
