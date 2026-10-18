@@ -1,4 +1,4 @@
-# Writing Buddy — README for Beginners
+# GERALD
 
 ## 1. What this project is
 
@@ -261,21 +261,6 @@ Reload the extension at `chrome://extensions`, then refresh Gmail or Google Docs
 | Change 3D behavior | `mascot3d.js` only if necessary |
 | Change which sites the extension runs on | `manifest.json` |
 
-## 9. A few technical words translated
-
-- **Extension:** a small program installed into Chrome.
-- **Content script:** code that runs inside a supported website's page.
-- **Background service worker:** extension code that handles work outside the page, such as API calls.
-- **API:** a way for one program to request work from another program.
-- **API key:** a credential used to authorize API requests.
-- **Gemini:** Google's AI model service used to generate the writing results.
-- **Chrome local storage:** storage owned by the extension in your browser.
-- **DOM:** the webpage's structured elements that JavaScript can inspect or change.
-- **Contenteditable:** a webpage element that behaves like an editable text area.
-- **GLB:** a binary file format for 3D models.
-- **Three.js / WebGL:** technology used to render 3D graphics in the browser.
-- **Fallback:** a simpler option used when the preferred option fails.
-
-## 10. Bottom line
+## 9. Bottom line
 
 If you are trying to understand or change Writing Buddy, start with **`content.js`** for what the user sees, **`background.js`** for Gemini, and **`options.html` / `options.js`** for settings. Treat `mascot3d.js` as a rendering library, and `buddy.glb` as the model asset. Before testing, make sure the model is in the `assets` folder expected by `background.js`.
