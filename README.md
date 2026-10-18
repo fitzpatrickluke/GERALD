@@ -193,7 +193,54 @@ your-extension-folder/
 Create an `assets` folder and put `buddy.glb` inside it, or change the path in `background.js` to match the file's actual location. If the model cannot be fetched, the code attempts to create the 3D buddy without that model; the renderer may then use its built-in placeholder.
 
 ## 4. How to install and test it locally
+**
+Step 1: Install Chrome, VS Code, and Git**
+1. Install Chrome and VS Code if you don’t already have them:
+2. Download Google Chrome
+3. Download Visual Studio Code
+4. You’ll also need Git. Check whether it’s already installed by opening a terminal and entering:
+```bash
+git --version
+```
+5. If the command prints a version number, Git is installed. If it says the command isn’t found or recognized, install Git:
+        - macOS: Install Apple’s Command Line Tools by opening Terminal and entering xcode-select --install. Follow the prompts. You can also install Git from git-scm.com.
+        - Windows: Download and install Git for Windows. The installer’s default options are fine for this project. After installation, close and reopen Command Prompt or VS Code.
 
+**Step 2: Open a terminal**
+1. A terminal is a place where you type commands for your computer.
+        -macOS: Open Terminal using Spotlight Search. Press Command + Space, type Terminal, and press Return.
+        -Windows: Open Command Prompt from the Start menu. You can also use the terminal built into VS Code: choose Terminal → New Terminal.
+
+**Step 3: Download this project
+**
+1. In the terminal, enter this command and press Return or Enter:
+```bash
+git clone https://github.com/fitzpatrickluke/GERALD.git
+```
+This downloads the project into a new folder named GERALD.
+2. Now move into that folder by entering:
+```bash
+cd GERALD
+```
+3. To check that you’re in the right place, list the folder contents:
+        - macOS: Enter ls and press Return.
+        - Windows Command Prompt: Enter dir and press Enter.
+
+4. You should see another folder named GERALD. The extension files are inside that inner folder.
+
+**Step 4: Open the extension folder in VS Code**
+
+1. From the terminal where you ran cd GERALD, enter:
+```bash
+code GERALD
+```
+This opens the extension folder in VS Code. Open the VS Code Explorer on the left and check that you can see manifest.json, background.js, and content.js.
+
+If code is not recognized: Open VS Code from your Applications folder or Start menu. In VS Code, choose File → Open Folder…, find the folder where you downloaded the project, open the outer GERALD folder, then open the inner GERALD folder that contains manifest.json.
+
+The folder you load into Chrome must contain manifest.json directly. 
+
+**Step 5: Final Set up**
 1. Put all the files in one extension folder, with the model at `assets/buddy.glb` as shown above.
 2. Open Chrome and visit `chrome://extensions`.
 3. Turn on **Developer mode**.
@@ -207,7 +254,6 @@ Create an `assets` folder and put `buddy.glb` inside it, or change the path in `
 If you edit extension files, return to `chrome://extensions`, click the extension's **Reload** button, then refresh Gmail or Docs. Changes to the background worker alone may need the extension reload; content-script changes require refreshing the page too.
 
 ## 5. Settings in plain English
-
 - **API key:** credentials that allow the extension to call Gemini.
 - **Model name:** optional Gemini model identifier. If blank, the code tries its built-in default list.
 - **Replace my text automatically:** if enabled, the extension attempts to insert the generated result directly when it believes it can safely replace the selected text. If disabled, it shows a result with a Replace/Copy option.
