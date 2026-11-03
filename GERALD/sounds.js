@@ -3,7 +3,7 @@
 var WritingBuddySound = (() => {
   let ctx = null;
   let master = null;
-  const cfg = { enabled: true, volume: 0.4 };
+  const cfg = { enabled: true, volume: 0.4, gerald: true };
 
   function ensure() {
     if (!cfg.enabled) return null;
@@ -126,11 +126,16 @@ var WritingBuddySound = (() => {
   }
 
   return {
-    configure(next) { Object.assign(cfg, next); },
+    configure(next) { Object.assign(cfg, next); if (!cfg.gerald || !cfg.enabled) stopBabble(); },
     play(name) { try { sounds[name]?.(); } catch (e) {} },
     // Which sound goes with which mascot state.
     playForState(state) {
       if (state !== "thinking") stopBabble(); // any change of mood ends the chatter
+      if (!cfg.gerald) {
+        // Gerald is switched off: stay quiet except for a single ding when a job finishes.
+        if (state === "happy") sounds.ding();
+        return;
+      }
       if (state === "thinking") startBabble(); // talks while he works on your text
       else if (state === "happy") {
         // excited little burst, then one ding to say "done!"

@@ -5,8 +5,10 @@ const auto = document.getElementById("auto");
 const suggest = document.getElementById("suggest");
 const sounds = document.getElementById("sounds");
 const volume = document.getElementById("volume");
+const gerald = document.getElementById("gerald");
 
-chrome.storage.local.get(["apiKey", "model", "autoReplace", "autoSuggest", "sounds", "volume"]).then((v) => {
+chrome.storage.local.get(["apiKey", "model", "autoReplace", "autoSuggest", "sounds", "volume", "showGerald"]).then((v) => {
+  gerald.checked = v.showGerald !== false;
   auto.checked = v.autoReplace !== false;
   suggest.checked = v.autoSuggest !== false;
   sounds.checked = v.sounds !== false;
@@ -16,7 +18,7 @@ chrome.storage.local.get(["apiKey", "model", "autoReplace", "autoSuggest", "soun
 });
 
 async function save() {
-  await chrome.storage.local.set({ apiKey: key.value.trim(), model: model.value.trim(), autoReplace: auto.checked, autoSuggest: suggest.checked, sounds: sounds.checked, volume: Number(volume.value) / 100 });
+  await chrome.storage.local.set({ apiKey: key.value.trim(), model: model.value.trim(), autoReplace: auto.checked, autoSuggest: suggest.checked, sounds: sounds.checked, showGerald: gerald.checked, volume: Number(volume.value) / 100 });
 }
 
 document.getElementById("save").onclick = async () => {
@@ -32,3 +34,8 @@ document.getElementById("test").onclick = async () => {
     ? `✅ Works! Model ${r.model} replied "${r.reply}" in ${r.ms} ms.`
     : `❌ Failed after ${r.ms} ms:\n${r.error}`;
 };
+
+// Gerald and sound toggles apply instantly (no need to press Save).
+for (const [el, key, get] of [[gerald, "showGerald", () => gerald.checked], [sounds, "sounds", () => sounds.checked], [volume, "volume", () => Number(volume.value) / 100]]) {
+  el.addEventListener("change", () => chrome.storage.local.set({ [key]: get() }));
+}

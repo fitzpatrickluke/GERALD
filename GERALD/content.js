@@ -25,16 +25,18 @@
   // -----------------------------------------------------------------------------
 
   // ---------- Settings (set on the options page) ----------
-  const settings = { autoReplace: true, autoSuggest: true, sounds: true, volume: 0.4 };
+  const settings = { autoReplace: true, autoSuggest: true, sounds: true, volume: 0.4, showGerald: true };
   const loadSettings = (v) => {
     if ("autoReplace" in v) settings.autoReplace = v.autoReplace !== false;
     if ("autoSuggest" in v) settings.autoSuggest = v.autoSuggest !== false;
     if ("sounds" in v) settings.sounds = v.sounds !== false;
     if ("volume" in v && typeof v.volume === "number") settings.volume = v.volume;
-    WritingBuddySound.configure({ enabled: settings.sounds, volume: settings.volume });
+    if ("showGerald" in v) settings.showGerald = v.showGerald !== false;
+    WritingBuddySound.configure({ enabled: settings.sounds, volume: settings.volume, gerald: settings.showGerald });
     updateMuteBtn();
+    if (typeof applyGerald === "function") applyGerald();
   };
-  chrome.storage.local.get(["autoReplace", "autoSuggest", "sounds", "volume"]).then(loadSettings);
+  chrome.storage.local.get(["autoReplace", "autoSuggest", "sounds", "volume", "showGerald"]).then(loadSettings);
   chrome.storage.onChanged.addListener((changes) => {
     const v = {};
     for (const k of Object.keys(changes)) v[k] = changes[k].newValue;
@@ -48,13 +50,19 @@
   root.innerHTML = `
     <style>
       * { box-sizing: border-box; font-family: system-ui, sans-serif; }
-      #wrap { display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
-      #bubble { display:none; max-width:340px; background:#fff; color:#222; border-radius:12px; padding:12px;
+      #wrap { position:relative; }
+      #panel { position:absolute; right:0; bottom:calc(100% + 8px); width:max-content; max-width:340px;
+               display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+      #panel.below { bottom:auto; top:calc(100% + 8px); flex-direction:column-reverse; }
+      #panel.left { right:auto; left:0; align-items:flex-start; }
+      #panel.hidden-buddy { bottom:0; }
+      #bubble { display:none; flex-direction:column; min-height:0; flex:0 1 auto; max-width:340px; background:#fff; color:#222; border-radius:12px; padding:12px;
                 box-shadow:0 4px 16px rgba(0,0,0,.25); font-size:14px; line-height:1.4; }
       #bubble.err { background:#fde8e8; }
-      #text { white-space:pre-wrap; max-height:240px; overflow:auto; }
-      .row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
-      #bar { display:none; justify-content:flex-end; gap:6px; flex-wrap:wrap; max-width:340px; }
+      #text { white-space:pre-wrap; max-height:240px; min-height:0; overflow:auto; flex:1 1 auto; }
+      .row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; flex:0 0 auto; }
+      #bar { display:none; justify-content:flex-end; gap:6px; flex-wrap:wrap; max-width:340px; flex:0 0 auto; }
+      #panel.left #bar { justify-content:flex-start; }
       button { border:0; border-radius:8px; padding:6px 10px; cursor:pointer; background:#eef; font-size:13px;
                box-shadow:0 1px 4px rgba(0,0,0,.2); }
       button.primary { background:#5b6cff; color:#fff; }
@@ -76,8 +84,10 @@
       @keyframes hop { 50% { transform: translateY(-12px); } }
     </style>
     <div id="wrap">
-      <div id="bubble"><div id="text"></div><div class="row" id="actions"></div></div>
-      <div id="bar"></div>
+      <div id="panel">
+        <div id="bubble"><div id="text"></div><div class="row" id="actions"></div></div>
+        <div id="bar"></div>
+      </div>
       <div id="buddyWrap">
         <div id="buddy" data-state="idle"><span id="face"></span><div id="stage"></div></div>
         <button id="mute" title="Sounds on/off">🔊</button>
@@ -90,6 +100,79 @@
   mascot.face = $("face");
   mascot.setState("idle");
 
+  // ---------- Layout: Gerald never moves when the box opens or grows ----------
+  // The box floats above him (or below, if he's near the top of the screen) and shrinks/scrolls
+  // to fit the space available, so he always stays fully in view.
+  const MARGIN = 12;
+  function layout() {
+    const panel = $("panel");
+    const wrapEl = $("buddyWrap");
+    const hidden = !settings.showGerald;
+    wrapEl.style.display = hidden ? "none" : "";
+    panel.classList.toggle("hidden-buddy", hidden);
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const vh = document.documentElement.clientHeight || window.innerHeight;
+    const hr = host.getBoundingClientRect();
+    const anchor = hidden ? hr : wrapEl.getBoundingClientRect();
+    const spaceAbove = Math.max(120, (hidden ? hr.bottom : anchor.top) - 8 - MARGIN);
+    const spaceBelow = Math.max(120, vh - anchor.bottom - 8 - MARGIN);
+    const below = !hidden && spaceAbove < 160 && spaceBelow > spaceAbove;
+    panel.classList.toggle("below", below);
+    panel.classList.toggle("left", (anchor.left + anchor.width / 2) < vw / 2 && anchor.left < 340);
+    const avail = below ? spaceBelow : spaceAbove;
+    panel.style.maxHeight = avail + "px";
+    // leave room for the buttons inside the bubble; the text scrolls if it's long
+    const barH = $("bar").style.display === "none" ? 0 : $("bar").offsetHeight + 8;
+    $("bubble").style.maxHeight = Math.max(80, avail - barH) + "px";
+    $("text").style.maxHeight = Math.max(40, Math.min(240, avail - barH - 80)) + "px";
+  }
+  window.addEventListener("resize", () => { clampHost(); layout(); });
+
+  // keep the Gerald anchor fully on screen (e.g. after resizing the window)
+  function clampHost() {
+    if (host.style.right === "") return; // still in default corner
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const vh = document.documentElement.clientHeight || window.innerHeight;
+    const r = host.getBoundingClientRect();
+    let right = parseFloat(host.style.right), bottom = parseFloat(host.style.bottom);
+    right = Math.max(0, Math.min(right, vw - r.width));
+    bottom = Math.max(0, Math.min(bottom, vh - r.height));
+    host.style.right = right + "px"; host.style.bottom = bottom + "px";
+  }
+
+  // Show/hide the 3D Gerald. When he's off you still get the box, buttons and the "done" ding.
+  let geraldLoading = false;
+  async function applyGerald() {
+    if (!root) return;
+    if (!settings.showGerald) {
+      if (mascot.impl) { try { mascot.impl.destroy(); } catch (e) {} mascot.impl = null; }
+      $("buddy").classList.remove("has3d");
+      layout();
+      return;
+    }
+    layout();
+    if (mascot.impl || geraldLoading || typeof WritingBuddy3D === "undefined") return;
+    geraldLoading = true;
+    try {
+      let glb = null;
+      try {
+        const r = await chrome.runtime.sendMessage({ type: "GET_MODEL" });
+        if (r && r.ok) glb = b64ToBuffer(r.b64);
+      } catch (e) {}
+      if (!settings.showGerald) return; // turned off while loading
+      const impl = await WritingBuddy3D.create({ container: $("stage"), glb });
+      if (!settings.showGerald) { impl.destroy(); return; }
+      mascot.impl = impl;
+      $("buddy").classList.add("has3d");
+      impl.setState(mascot.state);
+      layout();
+    } catch (e) {
+      console.warn("Writing Buddy: 3D unavailable, using emoji.", e);
+    } finally {
+      geraldLoading = false;
+    }
+  }
+
   function updateMuteBtn() { $("mute").textContent = settings.sounds ? "🔊" : "🔇"; }
   $("mute").addEventListener("mousedown", (e) => e.preventDefault());
   $("mute").addEventListener("click", () => chrome.storage.local.set({ sounds: !settings.sounds }));
@@ -101,22 +184,7 @@
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return bytes.buffer;
   };
-  (async () => {
-    if (typeof WritingBuddy3D === "undefined") return;
-    try {
-      let glb = null;
-      try {
-        const r = await chrome.runtime.sendMessage({ type: "GET_MODEL" });
-        if (r && r.ok) glb = b64ToBuffer(r.b64);
-      } catch (e) {}
-      const impl = await WritingBuddy3D.create({ container: $("stage"), glb });
-      mascot.impl = impl;
-      $("buddy").classList.add("has3d");
-      impl.setState(mascot.state);
-    } catch (e) {
-      console.warn("Writing Buddy: 3D unavailable, using emoji.", e);
-    }
-  })();
+  applyGerald();
 
   function showBubble(text, actions = [], isErr = false) {
     $("text").textContent = text;
@@ -131,9 +199,10 @@
       b.addEventListener("click", () => fn(b));
       row.appendChild(b);
     }
-    $("bubble").style.display = "block";
+    $("bubble").style.display = "flex";
+    layout();
   }
-  const hideBubble = () => { $("bubble").style.display = "none"; };
+  const hideBubble = () => { $("bubble").style.display = "none"; layout(); };
   const bubbleOpen = () => $("bubble").style.display !== "none";
   const dismiss = () => { hideBubble(); suggestionActive = false; mascot.setState("idle"); };
 
@@ -226,6 +295,7 @@
     actionBtns.forEach((b) => (b.style.display = showActions ? "" : "none"));
     draftBtn.style.display = isGmail ? "" : "none";
     $("bar").style.display = showActions || isGmail ? "flex" : "none";
+    layout();
   }
   refreshBar();
 
@@ -522,17 +592,22 @@
   let drag = null;
   mascot.el.addEventListener("mousedown", (e) => {
     e.preventDefault();
-    const r = host.getBoundingClientRect();
-    drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY, moved: false };
+    const r = $("buddyWrap").getBoundingClientRect();
+    drag = { offR: r.right - e.clientX, offB: r.bottom - e.clientY, x0: e.clientX, y0: e.clientY, moved: false };
   });
   document.addEventListener("mousemove", (e) => {
     if (mascot.impl) mascot.impl.lookAt(e.clientX, e.clientY); // he watches your mouse
     if (!drag) return;
     if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) > 4) drag.moved = true;
     if (!drag.moved) return;
-    host.style.right = "auto"; host.style.bottom = "auto";
-    host.style.left = e.clientX - drag.dx + "px";
-    host.style.top = e.clientY - drag.dy + "px";
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const vh = document.documentElement.clientHeight || window.innerHeight;
+    const bw = $("buddyWrap").offsetWidth, bh = $("buddyWrap").offsetHeight;
+    const right = Math.max(0, Math.min(vw - (e.clientX + drag.offR), vw - bw));
+    const bottom = Math.max(0, Math.min(vh - (e.clientY + drag.offB), vh - bh));
+    host.style.left = "auto"; host.style.top = "auto";
+    host.style.right = right + "px"; host.style.bottom = bottom + "px";
+    layout();
   });
   document.documentElement.addEventListener("mouseleave", () => mascot.impl && mascot.impl.lookAt(null));
   document.addEventListener("mouseup", () => {
