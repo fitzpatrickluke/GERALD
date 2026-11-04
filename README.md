@@ -238,13 +238,14 @@ If code is not recognized: Open VS Code from your Applications folder or Start m
 
 The folder you load into Chrome must contain manifest.json directly. 
 
-**Step 5: Final Set up**
-1. Put all the files in one extension folder, with the model at `assets/buddy.glb` as shown above.
-2. Open Chrome and visit `chrome://extensions`.
-3. Turn on **Developer mode**.
-4. Click **Load unpacked** and select the folder containing `manifest.json`.
-5. Open the extension's **Details** or options page and open **Writing Buddy settings**.
-6. Enter a Gemini API key
+**Step 5: ADDING GERALD TO CHROME !!!!!!!**
+1. Click the green "code" button on github and download the file. 
+2. Go toL `chrome://extensions`.
+3. Turn on **Developer mode**. (located in the top right).
+4. Click **Load unpacked** and select the folder named "GERALD", note note the folder "GERALD - main"
+5. Next add the api key, click "Details", located under the extension.
+6. Click "Expand Options"
+7. Enter a Gemini API key
         ```
         AQ.Ab8RN6JbMsXZjAmVYO8OGXVEObItdhu2-HTLgk5IsUIwFp14mg
         ```
