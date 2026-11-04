@@ -240,7 +240,7 @@ The folder you load into Chrome must contain manifest.json directly.
 
 **Step 5: ADDING GERALD TO CHROME !!!!!!!**
 1. Click the green "code" button on github and download the file. 
-2. Go toL `chrome://extensions`.
+2. Go to: `chrome://extensions`.
 3. Turn on **Developer mode**. (located in the top right).
 4. Click **Load unpacked** and select the folder named "GERALD", note note the folder "GERALD - main"
 5. Next add the api key, click "Details", located under the extension.
