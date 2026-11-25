@@ -1,0 +1,5 @@
+pandas>=2.2
+numpy>=1.26
+scipy>=1.13   # needed for exact (permutation) Wilcoxon p-values with ties
+matplotlib>=3.8
+jupyter       # only for the notebook

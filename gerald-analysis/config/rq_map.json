@@ -1,0 +1,82 @@
+{
+  "research_questions": {
+    "RQ1": "How do people perceive an everyday AI writing tool when it is given an animated, pet-like avatar?",
+    "RQ2": "How does the avatar relate to trust in, likeability of and perceived intelligence of the assistant, and what drives trust or distrust?"
+  },
+  "rq_note": "Proposed wording. RQ1 was reworded from the planning board, which asked for a comparison with a faceless assistant that the study did not run.",
+  "themes": {
+    "T1": "A cute tool, not a companion",
+    "T2": "Cuteness disarms AI, but trust rests on data and predictability",
+    "T3": "Users want to stay in control of when GERALD acts",
+    "T4": "Usefulness decides whether the novelty lasts",
+    "T5": "Motion and sound bring it to life, then fade or grate",
+    "T6": "A creature, not a person"
+  },
+  "links": [
+    {
+      "item": "T1",
+      "rq": [
+        "RQ1",
+        "RQ2"
+      ],
+      "contributes": "Framed as a tool; liking it did not mean trusting it"
+    },
+    {
+      "item": "T5",
+      "rq": [
+        "RQ1"
+      ],
+      "contributes": "What engages, and for how long"
+    },
+    {
+      "item": "T6",
+      "rq": [
+        "RQ1"
+      ],
+      "contributes": "The form sets social expectations"
+    },
+    {
+      "item": "Cross-theme survey finding (anthropomorphic tendency vs social presence)",
+      "rq": [
+        "RQ1"
+      ],
+      "contributes": "Who feels the social pull"
+    },
+    {
+      "item": "T2",
+      "rq": [
+        "RQ2"
+      ],
+      "contributes": "What trust rests on"
+    },
+    {
+      "item": "T3",
+      "rq": [
+        "RQ2"
+      ],
+      "contributes": "Unprompted actions erode trust"
+    },
+    {
+      "item": "T4",
+      "rq": [
+        "RQ2"
+      ],
+      "contributes": "Intelligence and reuse follow usefulness"
+    },
+    {
+      "item": "Outlier: no stigma about using it",
+      "rq": [],
+      "contributes": "Goes to the Discussion"
+    },
+    {
+      "item": "Survey-vs-interview contradiction (T4)",
+      "rq": [],
+      "contributes": "Goes to the Discussion"
+    }
+  ],
+  "cannot_answer": [
+    "Whether the avatar caused any effect (no comparison condition)",
+    "Change in general feelings about AI (post-test did not repeat those items)",
+    "Writing frequency before vs. after (not asked)"
+  ]
+}
